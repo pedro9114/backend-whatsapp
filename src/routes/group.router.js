@@ -1,0 +1,29 @@
+import express from 'express';
+import authMiddleware from '../middlewares/auth.middleware.js';
+import {
+    addMemberToGroup,
+    createGroup,
+    deleteGroup,
+    getGroupById,
+    getUserGroups,
+    sendGroupMessage,
+    updateGroup
+} from '../controllers/group.controller.js';
+
+const groupRouter = express.Router();
+
+
+groupRouter.use(authMiddleware);
+
+
+groupRouter.post('/', createGroup);            
+groupRouter.get('/', getUserGroups);            
+groupRouter.get('/:group_id', getGroupById);   
+groupRouter.put('/:group_id', updateGroup);    
+groupRouter.delete('/:group_id', deleteGroup); 
+
+
+groupRouter.post('/:group_id/members', addMemberToGroup);
+groupRouter.post('/:group_id/messages', sendGroupMessage);
+
+export default groupRouter;
