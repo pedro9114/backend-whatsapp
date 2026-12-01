@@ -18,6 +18,15 @@ class GroupMessageRepository {
     async deleteAllByGroupId(group_id) {
         return await GroupMessage.deleteMany({ fk_id_grupo: group_id });
     }
+
+    async getById(messageId) {
+        return await GroupMessage.findById(messageId);
+    }
+
+    async deleteById(messageId) {
+        return await GroupMessage.findByIdAndDelete(messageId);
+    }
+
 }
 
 const group_message_repository = new GroupMessageRepository();

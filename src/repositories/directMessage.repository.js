@@ -10,7 +10,14 @@ class DirectMessageRepository {
         return messageCreated;
     }
 
-    // Trae toda la conversación entre dos usuarios ordenada por fecha
+    async getById(messageId) {
+        return await DirectMessage.findById(messageId);
+    }
+
+    async deleteById(messageId) {
+        return await DirectMessage.findByIdAndDelete(messageId);
+    }
+
     async getConversation(user1_id, user2_id) {
         const messages = await DirectMessage.find({
             $or: [

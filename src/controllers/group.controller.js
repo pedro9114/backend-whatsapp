@@ -4,7 +4,7 @@ import group_message_repository from '../repositories/groupMessage.repository.js
 import user_repository from '../repositories/user.repository.js';
 import ServerError from '../utils/error.util.js';
 
-//Crear grupo y asignar al owner
+
 export async function createGroup(request, response) {
     const user_id = request.user.id;
     const { nombre, descripcion } = request.body;
@@ -24,7 +24,7 @@ export async function createGroup(request, response) {
     });
 }
 
-//grupos donde esta el usuario
+
 export async function getUserGroups(request, response) {
     const user_id = request.user.id;
     const memberships = await member_repository.getAllGroupsByUserId(user_id);
@@ -43,7 +43,7 @@ export async function getUserGroups(request, response) {
     });
 }
 
-//detalles de un grupo
+
 export async function getGroupById(request, response) {
     const user_id = request.user.id;
     const { group_id } = request.params;
@@ -73,7 +73,7 @@ export async function getGroupById(request, response) {
     });
 }
 
-//Actualizar grupo (solo owner o admin)
+
 export async function updateGroup(request, response) {
     const user_id = request.user.id;
     const { group_id } = request.params;
@@ -97,7 +97,7 @@ export async function updateGroup(request, response) {
     });
 }
 
-//Eliminar grupo,miembros y mensajes (solo owner)
+
 export async function deleteGroup(request, response) {
     const user_id = request.user.id;
     const { group_id } = request.params;
@@ -118,7 +118,7 @@ export async function deleteGroup(request, response) {
     });
 }
 
-// Agregar miembro por email al grupo
+
 export async function addMemberToGroup(request, response) {
     const user_id = request.user.id;
     const { group_id } = request.params;
@@ -150,7 +150,7 @@ export async function addMemberToGroup(request, response) {
     });
 }
 
-// Enviar mensaje dentro del grupo
+
 export async function sendGroupMessage(request, response) {
     const user_id = request.user.id;
     const { group_id } = request.params;
@@ -172,5 +172,31 @@ export async function sendGroupMessage(request, response) {
         status: 201,
         message: 'Mensaje enviado al grupo',
         data: { message: messageCreated }
+    });
+}
+
+export async function deleteGroupMessage(request, response) {
+    const user_id = request.user.id;
+    const { group_id, message_id } = request.params;
+
+    const message = await group_message_repository.getById(message_id);
+    if (!message || message.fk_id_grupo.toString() !== group_id) {
+        throw new ServerError('Mensaje no encontrado en este grupo', 404);
+    }
+
+    const membership = await member_repository.getMembershipByUserAndGroup(user_id, group_id);
+    const isAuthor = message.fk_id_emisor.toString() === user_id;
+    const isAdminOrOwner = membership && (membership.rol === 'owner' || membership.rol === 'admin');
+
+    if (!isAuthor && !isAdminOrOwner) {
+        throw new ServerError('No tienes permisos para eliminar este mensaje', 403);
+    }
+
+    await group_message_repository.deleteById(message_id);
+
+    return response.status(200).json({
+        ok: true,
+        status: 200,
+        message: 'Mensaje del grupo eliminado'
     });
 }

@@ -21,6 +21,7 @@ groupRouter.get('/', getUserGroups);
 groupRouter.get('/:group_id', getGroupById);   
 groupRouter.put('/:group_id', updateGroup);    
 groupRouter.delete('/:group_id', deleteGroup); 
+groupRouter.delete('/:group_id/messages/:message_id', authMiddleware, deleteGroupMessage);
 
 
 groupRouter.post('/:group_id/members', addMemberToGroup);

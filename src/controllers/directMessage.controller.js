@@ -39,3 +39,25 @@ export async function getDirectMessages(request, response) {
         data: { messages }
     });
 }
+
+export async function deleteDirectMessage(request, response) {
+    const userId = request.user.id;
+    const { message_id } = request.params;
+
+    const message = await direct_message_repository.getById(message_id);
+    if (!message) {
+        throw new ServerError('Mensaje no encontrado', 404);
+    }
+
+    if (message.fk_id_emisor.toString() !== userId) {
+        throw new ServerError('Solo puedes eliminar tus propios mensajes', 403);
+    }
+
+    await direct_message_repository.deleteById(message_id);
+
+    return response.status(200).json({
+        ok: true,
+        status: 200,
+        message: 'Mensaje directo eliminado'
+    });
+}

@@ -8,5 +8,6 @@ directMessageRouter.use(authMiddleware);
 
 directMessageRouter.post('/:receptor_id', sendDirectMessage);
 directMessageRouter.get('/:receptor_id', getDirectMessages);
+directMessageRouter.delete('/:message_id', authMiddleware, deleteDirectMessage);
 
 export default directMessageRouter;
