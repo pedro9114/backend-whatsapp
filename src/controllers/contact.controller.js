@@ -26,6 +26,12 @@ export async function addContact(request, response) {
 
     const newContact = await contact_repository.addContact(userId, contactUser._id);
 
+    // Crear también la relación inversa si aún no existe para que ambos se vean en su lista
+    const reverseRelation = await contact_repository.findRelation(contactUser._id, userId);
+    if (!reverseRelation) {
+        await contact_repository.addContact(contactUser._id, userId);
+    }
+
     return response.status(201).json({
         ok: true,
         status: 201,
