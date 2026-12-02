@@ -200,3 +200,71 @@ export async function deleteGroupMessage(request, response) {
         message: 'Mensaje del grupo eliminado'
     });
 }
+
+export async function updateMemberRole(request, response) {
+    const user_id = request.user.id;
+    const { group_id, member_id } = request.params;
+    const { rol } = request.body;
+
+    if (!['user', 'admin', 'owner'].includes(rol)) {
+        throw new ServerError('Rol inválido. Debe ser user, admin u owner', 400);
+    }
+
+    const myMembership = await member_repository.getMembershipByUserAndWorkspace(user_id, group_id)
+        || await member_repository.getMembershipByUserAndGroup(user_id, group_id);
+
+    if (!myMembership || !['owner', 'admin'].includes(myMembership.rol)) {
+        throw new ServerError('No tienes permisos para cambiar roles en este grupo', 403);
+    }
+
+    if (rol === 'owner' && myMembership.rol !== 'owner') {
+        throw new ServerError('Solo el owner actual puede asignar el rol owner', 403);
+    }
+
+    const targetMember = await member_repository.getById(member_id);
+    if (!targetMember) {
+        throw new ServerError('Miembro no encontrado', 404);
+    }
+
+    if (targetMember.rol === 'owner' && myMembership.rol !== 'owner') {
+        throw new ServerError('No puedes modificar el rol del owner', 403);
+    }
+
+    const updated = await member_repository.updateRoleById(member_id, rol);
+
+    return response.status(200).json({
+        ok: true,
+        status: 200,
+        message: 'Rol actualizado correctamente',
+        data: { member: updated }
+    });
+}
+
+export async function removeGroupMember(request, response) {
+    const user_id = request.user.id;
+    const { group_id, member_id } = request.params;
+
+    const myMembership = await member_repository.getMembershipByUserAndWorkspace(user_id, group_id)
+        || await member_repository.getMembershipByUserAndGroup(user_id, group_id);
+
+    if (!myMembership || !['owner', 'admin'].includes(myMembership.rol)) {
+        throw new ServerError('No tienes permisos para eliminar miembros', 403);
+    }
+
+    const targetMember = await member_repository.getById(member_id);
+    if (!targetMember) {
+        throw new ServerError('Miembro no encontrado', 404);
+    }
+
+    if (targetMember.rol === 'owner') {
+        throw new ServerError('No se puede expulsar al owner del grupo', 403);
+    }
+
+    await member_repository.deleteById(member_id);
+
+    return response.status(200).json({
+        ok: true,
+        status: 200,
+        message: 'Miembro eliminado del grupo'
+    });
+}   

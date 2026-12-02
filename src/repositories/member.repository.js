@@ -33,6 +33,19 @@ class MemberRepository {
     async deleteAllByGroupId(group_id) {
         return await Member.deleteMany({ fk_id_grupo: group_id });
     }
+
+    async getById(memberId) {
+        return await Member.findById(memberId);
+    }
+
+    async updateRoleById(memberId, role) {
+        return await Member.findByIdAndUpdate(memberId, { rol: role }, { new: true });
+    }
+
+    async deleteById(memberId) {
+        return await Member.findByIdAndDelete(memberId);
+    }
+
 }
 
 const member_repository = new MemberRepository();
