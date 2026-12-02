@@ -16,26 +16,26 @@ export async function sendDirectMessage(request, response) {
         throw new ServerError('El usuario receptor no existe', 404);
     }
 
-    const newMessage = await direct_message_repository.create(emisor_id, receptor_id, contenido);
+    const message = await direct_message_repository.create(emisor_id, receptor_id, contenido.trim());
 
     return response.status(201).json({
         ok: true,
         status: 201,
-        message: 'Mensaje directo enviado',
-        data: { message: newMessage }
+        message: 'Mensaje enviado exitosamente',
+        data: { message }
     });
 }
 
 export async function getDirectMessages(request, response) {
-    const user1_id = request.user.id;
+    const user_id = request.user.id;
     const { receptor_id } = request.params;
 
-    const messages = await direct_message_repository.getConversation(user1_id, receptor_id);
+    const messages = await direct_message_repository.getConversation(user_id, receptor_id);
 
     return response.status(200).json({
         ok: true,
         status: 200,
-        message: 'Historial de mensajes obtenido',
+        message: 'Conversación obtenida exitosamente',
         data: { messages }
     });
 }
@@ -49,7 +49,7 @@ export async function deleteDirectMessage(request, response) {
         throw new ServerError('Mensaje no encontrado', 404);
     }
 
-    if (message.fk_id_emisor.toString() !== userId) {
+    if (message.emisor.toString() !== userId) {
         throw new ServerError('Solo puedes eliminar tus propios mensajes', 403);
     }
 
