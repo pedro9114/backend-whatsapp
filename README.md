@@ -30,7 +30,7 @@ El proyecto sigue una arquitectura en capas desacopladas (`routes` -> `controlle
     │   ├── utils/           # Utilidades de encriptación y errores personalizados
     │   └── main.js          # Punto de entrada de la aplicación
     ├── vercel.json          # Configuración de despliegue serverless en Vercel
-    ├── .env.example         # Plantilla de variables de entorno
+    ├── thunder-collection_TP Final.json
     └── package.json
 
 ---
@@ -42,7 +42,7 @@ El proyecto sigue una arquitectura en capas desacopladas (`routes` -> `controlle
        npm install
 
 2. **Configurar variables de entorno:**
-   Crea un archivo `.env` en la raíz basado en `.env.example`:
+   Crea un archivo `.env` en la raíz con las siguientes claves:
 
        PORT=8080
        MONGO_DB_URI=tu_uri_de_mongodb
@@ -63,35 +63,42 @@ El proyecto sigue una arquitectura en capas desacopladas (`routes` -> `controlle
 Todas las rutas protegidas requieren el encabezado HTTP:
 `Authorization: Bearer <token>`
 
-### 1. Autenticación (`/api/auth`)
+### 1. Estado del Servidor
 | Método | Ruta | Middleware | Descripción |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | — | Registra un nuevo usuario, hashea su contraseña con `bcrypt` y envía un correo con enlace de verificación. |
-| `GET` | `/api/auth/verify-email/:verification_token` | — | Valida el token enviado por correo y activa la cuenta del usuario. |
-| `POST` | `/api/auth/login` | — | Valida credenciales de usuario activo y retorna un `auth_token` (JWT) junto con los datos del usuario. |
+| `GET` | `/api/status` | — | Verifica que el servidor esté activo y escuchando peticiones. |
 
-### 2. Contactos (`/api/contacts`)
+### 2. Autenticación (`/api/auth`)
+| Método | Ruta | Middleware | Descripción |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/register` | — | Registra un nuevo usuario (`nombre`, `email`, `password`), hashea su contraseña con `bcrypt` y envía un correo de verificación. |
+| `GET` | `/api/auth/verify-email/:verify_email_token` | — | Valida el token enviado por correo y activa la cuenta del usuario. |
+| `POST` | `/api/auth/login` | — | Valida credenciales de usuario verificado y retorna un `auth_token` (JWT) junto con los datos del usuario. |
+
+### 3. Contactos (`/api/contacts`)
 | Método | Ruta | Middleware | Descripción |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/contacts` | `authMiddleware` | Agrega un contacto mediante su `email` creando automáticamente la relación recíproca entre ambos usuarios. |
 | `GET` | `/api/contacts` | `authMiddleware` | Obtiene la lista de contactos agregados por el usuario autenticado. |
 | `DELETE` | `/api/contacts/:contact_id` | `authMiddleware` | Elimina un contacto de la agenda del usuario autenticado. |
 
-### 3. Mensajes Directos (`/api/messages`)
+### 4. Mensajes Directos (`/api/messages`)
 | Método | Ruta | Middleware | Descripción |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/messages/:receptor_id` | `authMiddleware` | Envía un mensaje directo (`contenido`) hacia el usuario indicado en `:receptor_id`. |
 | `GET` | `/api/messages/:receptor_id` | `authMiddleware` | Obtiene el historial completo de mensajes directos entre el usuario autenticado y `:receptor_id`. |
 | `DELETE` | `/api/messages/:message_id` | `authMiddleware` | Elimina un mensaje directo específico (solo permitido para el usuario emisor del mensaje). |
 
-### 4. Grupos y Mensajería Grupal (`/api/groups`)
+### 5. Grupos y Mensajería Grupal (`/api/groups`)
 | Método | Ruta | Middleware | Descripción |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/groups` | `authMiddleware` | Crea un nuevo grupo y asigna automáticamente al creador con rol `owner`. |
+| `POST` | `/api/groups` | `authMiddleware` | Crea un nuevo grupo (`nombre`, `descripcion`) y asigna automáticamente al creador con rol `owner`. |
 | `GET` | `/api/groups` | `authMiddleware` | Lista todos los grupos a los que pertenece el usuario autenticado. |
 | `GET` | `/api/groups/:group_id` | `authMiddleware` | Obtiene el detalle del grupo, sus miembros con roles y el historial de mensajes grupales. |
 | `PUT` | `/api/groups/:group_id` | `authMiddleware` | Actualiza `nombre` y/o `descripcion` del grupo (requiere rol `owner` o `admin`). |
-| `DELETE` | `/api/groups/:group_id` | `authMiddleware` | Elimina el grupo por completo (requiere rol `owner`). |
+| `DELETE` | `/api/groups/:group_id` | `authMiddleware` | Elimina el grupo por completo junto con sus miembros y mensajes (requiere rol `owner`). |
 | `POST` | `/api/groups/:group_id/members` | `authMiddleware` | Agrega un nuevo miembro al grupo mediante su `email` (requiere rol `owner` o `admin`). |
-| `POST` | `/api/groups/:group_id/messages` | `authMiddleware` | Envía un mensaje dentro del grupo indicado. |
+| `PUT` | `/api/groups/:group_id/members/:member_id` | `authMiddleware` | Actualiza el `rol` (`user`, `admin` u `owner`) de un miembro del grupo (requiere rol `owner` o `admin`). |
+| `DELETE` | `/api/groups/:group_id/members/:member_id` | `authMiddleware` | Expulsa a un miembro del grupo (requiere rol `owner` o `admin`, no permite expulsar al `owner`). |
+| `POST` | `/api/groups/:group_id/messages` | `authMiddleware` | Envía un mensaje (`contenido`) dentro del grupo indicado. |
 | `DELETE` | `/api/groups/:group_id/messages/:message_id` | `authMiddleware` | Elimina un mensaje del grupo (permitido para el autor del mensaje o usuarios con rol `owner`/`admin`). |

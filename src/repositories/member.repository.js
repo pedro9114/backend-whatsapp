@@ -26,14 +26,6 @@ class MemberRepository {
         });
     }
 
-    async deleteById(member_id) {
-        return await Member.findByIdAndDelete(member_id);
-    }
-
-    async deleteAllByGroupId(group_id) {
-        return await Member.deleteMany({ fk_id_grupo: group_id });
-    }
-
     async getById(memberId) {
         return await Member.findById(memberId);
     }
@@ -46,6 +38,9 @@ class MemberRepository {
         return await Member.findByIdAndDelete(memberId);
     }
 
+    async deleteAllByGroupId(group_id) {
+        return await Member.deleteMany({ fk_id_grupo: group_id });
+    }
 }
 
 const member_repository = new MemberRepository();

@@ -4,7 +4,6 @@ import group_message_repository from '../repositories/groupMessage.repository.js
 import user_repository from '../repositories/user.repository.js';
 import ServerError from '../utils/error.util.js';
 
-
 export async function createGroup(request, response) {
     const user_id = request.user.id;
     const { nombre, descripcion } = request.body;
@@ -24,7 +23,6 @@ export async function createGroup(request, response) {
     });
 }
 
-
 export async function getUserGroups(request, response) {
     const user_id = request.user.id;
     const memberships = await member_repository.getAllGroupsByUserId(user_id);
@@ -42,7 +40,6 @@ export async function getUserGroups(request, response) {
         data: { groups }
     });
 }
-
 
 export async function getGroupById(request, response) {
     const user_id = request.user.id;
@@ -73,7 +70,6 @@ export async function getGroupById(request, response) {
     });
 }
 
-
 export async function updateGroup(request, response) {
     const user_id = request.user.id;
     const { group_id } = request.params;
@@ -97,7 +93,6 @@ export async function updateGroup(request, response) {
     });
 }
 
-
 export async function deleteGroup(request, response) {
     const user_id = request.user.id;
     const { group_id } = request.params;
@@ -117,7 +112,6 @@ export async function deleteGroup(request, response) {
         message: 'Grupo eliminado exitosamente'
     });
 }
-
 
 export async function addMemberToGroup(request, response) {
     const user_id = request.user.id;
@@ -149,7 +143,6 @@ export async function addMemberToGroup(request, response) {
         data: { member: newMember }
     });
 }
-
 
 export async function sendGroupMessage(request, response) {
     const user_id = request.user.id;
@@ -210,9 +203,7 @@ export async function updateMemberRole(request, response) {
         throw new ServerError('Rol inválido. Debe ser user, admin u owner', 400);
     }
 
-    const myMembership = await member_repository.getMembershipByUserAndWorkspace(user_id, group_id)
-        || await member_repository.getMembershipByUserAndGroup(user_id, group_id);
-
+    const myMembership = await member_repository.getMembershipByUserAndGroup(user_id, group_id);
     if (!myMembership || !['owner', 'admin'].includes(myMembership.rol)) {
         throw new ServerError('No tienes permisos para cambiar roles en este grupo', 403);
     }
@@ -222,8 +213,8 @@ export async function updateMemberRole(request, response) {
     }
 
     const targetMember = await member_repository.getById(member_id);
-    if (!targetMember) {
-        throw new ServerError('Miembro no encontrado', 404);
+    if (!targetMember || targetMember.fk_id_grupo.toString() !== group_id) {
+        throw new ServerError('Miembro no encontrado en este grupo', 404);
     }
 
     if (targetMember.rol === 'owner' && myMembership.rol !== 'owner') {
@@ -244,16 +235,14 @@ export async function removeGroupMember(request, response) {
     const user_id = request.user.id;
     const { group_id, member_id } = request.params;
 
-    const myMembership = await member_repository.getMembershipByUserAndWorkspace(user_id, group_id)
-        || await member_repository.getMembershipByUserAndGroup(user_id, group_id);
-
+    const myMembership = await member_repository.getMembershipByUserAndGroup(user_id, group_id);
     if (!myMembership || !['owner', 'admin'].includes(myMembership.rol)) {
         throw new ServerError('No tienes permisos para eliminar miembros', 403);
     }
 
     const targetMember = await member_repository.getById(member_id);
-    if (!targetMember) {
-        throw new ServerError('Miembro no encontrado', 404);
+    if (!targetMember || targetMember.fk_id_grupo.toString() !== group_id) {
+        throw new ServerError('Miembro no encontrado en este grupo', 404);
     }
 
     if (targetMember.rol === 'owner') {
@@ -267,4 +256,4 @@ export async function removeGroupMember(request, response) {
         status: 200,
         message: 'Miembro eliminado del grupo'
     });
-}   
+}
