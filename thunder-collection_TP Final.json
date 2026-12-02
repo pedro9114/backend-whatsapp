@@ -2,7 +2,7 @@
     "clientName": "Thunder Client",
     "collectionName": "TP Final",
     "collectionId": "7883941c-fe0e-4c97-8129-550aeb4294f7",
-    "dateExported": "2026-12-01T13:35:05.636Z",
+    "dateExported": "2026-12-02T14:24:35.185Z",
     "version": "1.4",
     "folders": [],
     "requests": [
@@ -294,7 +294,51 @@
                 "type": "bearer",
                 "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDk4ZDFkMzcxMDY4ZjgzNTE5NThlYiIsIm5vbWJyZSI6IlVzdWFyaW8gUHJ1ZWJhIiwiZW1haWwiOiJwcnVlYmFUUEB0ZXN0LmNvbSIsImlhdCI6MTc5NTk1ODUzNywiZXhwIjoxNzk2MDQ0OTM3fQ.X5EwVK2wBvhSl5TpL9VXxgKGqOmoYFD2ol4cAmL9S6o"
             }
+        },
+        {
+            "_id": "903256a5-1fe2-4526-b1d7-baaf8b4b89b2",
+            "colId": "7883941c-fe0e-4c97-8129-550aeb4294f7",
+            "containerId": "",
+            "name": "Verificacion de mail",
+            "url": "http://localhost:8080/api/auth/verify-email/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InBlZHJvLmFwcC45MTE0QGdtYWlsLmNvbSIsImlhdCI6MTc5NjIyMDYyNywiZXhwIjoxNzk2ODI1NDI3fQ.oInJtpPgBIe5HRhh8_8sZU67Blsgew_hKi-DP6JlZuw",
+            "method": "GET",
+            "sortNum": 150000,
+            "created": "2026-12-02T14:15:09.210Z",
+            "modified": "2026-12-02T14:15:09.210Z",
+            "headers": []
+        },
+        {
+            "_id": "71c415d6-2818-4088-89e9-b80f125786fe",
+            "colId": "7883941c-fe0e-4c97-8129-550aeb4294f7",
+            "containerId": "",
+            "name": "Eliminar  Mensaje de Grupo",
+            "url": "http://localhost:8080/api/groups/6b10282865b976daa755a45b/messages/6b10286165b976daa755a45d",
+            "method": "DELETE",
+            "sortNum": 160000,
+            "created": "2026-12-02T14:23:39.156Z",
+            "modified": "2026-12-02T14:23:39.156Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMTAyNmQzNjViOTc2ZGFhNzU1YTQ1OSIsIm5vbWJyZSI6IlBlZHJvIEFwcCIsImVtYWlsIjoicGVkcm8uYXBwLjkxMTRAZ21haWwuY29tIiwiaWF0IjoxNzk2MjIwOTQyLCJleHAiOjE3OTYzMDczNDJ9.2_C3Epol-emszMD5QB9x0Uu3yWZ3gJm7HiCHCykgzGg"
+            }
+        },
+        {
+            "_id": "1bed37d6-02aa-4853-a02c-67feb8b97990",
+            "colId": "7883941c-fe0e-4c97-8129-550aeb4294f7",
+            "containerId": "",
+            "name": "Eliminar Mensaje Directo",
+            "url": "http://localhost:8080/api/messages/6b1029a665b976daa755a45f",
+            "method": "DELETE",
+            "sortNum": 170000,
+            "created": "2026-12-02T14:23:49.370Z",
+            "modified": "2026-12-02T14:23:49.370Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMTAyNmQzNjViOTc2ZGFhNzU1YTQ1OSIsIm5vbWJyZSI6IlBlZHJvIEFwcCIsImVtYWlsIjoicGVkcm8uYXBwLjkxMTRAZ21haWwuY29tIiwiaWF0IjoxNzk2MjIwOTQyLCJleHAiOjE3OTYzMDczNDJ9.2_C3Epol-emszMD5QB9x0Uu3yWZ3gJm7HiCHCykgzGg"
+            }
         }
     ],
-    "ref": "kb8T8pq_dhd3CRmoROk1mWfsKCuECVcEk-Y2UwLjnPUzHcoeVFi_SuIiVlWSUeacVC4McjSSa8QzJKJnX6ergA"
+    "ref": "kb8T8pq_dhd3CRmoROk1mfh6QTXUTF2VuGGI5GkjZZ3fdO7ekmt6rbzqm2UPEmCHtyGkds7VC5HZ8LMqGSnY-w"
 }
